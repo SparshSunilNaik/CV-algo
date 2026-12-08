@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV-algo · Measure flat objects with a webcam and a printed marker</title>
+<meta name="description" content="Open-source Python tool that measures flat objects in millimetres from a laptop webcam, using a printed ArUco marker and a perspective-correcting homography.">
+<meta name="theme-color" content="#1e4a3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Crect width='6' height='6' fill='%23111'/%3E%3Cpath fill='%23fff' d='M1 1h1v1H1zM3 1h2v1H3zM2 2h1v1H2zM4 2h1v1H4zM3 3h2v1H3zM3 4h1v1H3z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="CV-algo home">
+    <svg class="brand-mark" viewBox="0 0 6 6" aria-hidden="true"><rect width="6" height="6" fill="currentColor"/><path fill="var(--mat)" d="M1 1h1v1H1zM3 1h2v1H3zM2 2h1v1H2zM4 2h1v1H4zM3 3h2v1H3zM3 4h1v1H3z"/></svg>
+    CV-algo
+  </a>
+  <nav aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#try">Measure a photo</a>
+    <a href="#accuracy">Accuracy</a>
+    <a href="#install">Install</a>
+    <a class="nav-gh" href="https://github.com/SparshSunilNaik/CV-algo">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO: live measurement scene ============ -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <h1 id="hero-title">Measure flat things with a webcam and a sheet of paper.</h1>
+    <p class="lede">Print a 50&nbsp;mm marker, lay it next to an object, and CV-algo turns pixels into millimetres, correcting for the angle you're looking from. Python, OpenCV, fully offline.</p>
+    <div class="cta-row">
+      <a class="btn btn-tape" href="#install">Install and run</a>
+      <a class="btn btn-line" href="https://github.com/SparshSunilNaik/CV-algo">View the source</a>
+    </div>
+    <p class="hero-hint">Try the scene: drag the yellow corners, or tilt the camera and watch the naive estimate drift while the homography holds.</p>
+  </div>
+
+  <figure class="scene" aria-labelledby="scene-caption">
+    <div class="scene-frame">
+      <svg id="scene" viewBox="0 0 900 600" role="group" aria-label="Simulated camera view of a cutting mat with a reference marker and a card. Four draggable corner handles mark the card.">
+        <defs>
+          <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path d="M5 0 L5 10" stroke="var(--tape)" stroke-width="2"/>
+          </marker>
+        </defs>
+        <g id="g-grid"></g>
+        <g id="g-paper"></g>
+        <g id="g-marker"></g>
+        <g id="g-card"></g>
+        <g id="g-quad"></g>
+        <g id="g-dims"></g>
+        <g id="g-handles"></g>
+      </svg>
+      <div class="viewfinder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <p class="scene-status" id="scene-status" role="status">Marker id 0 · 50 mm</p>
+    </div>
+
+    <div class="scene-panel">
+      <div class="readout" aria-live="polite">
+        <div class="ro ro-main">
+          <span class="ro-label">Homography</span>
+          <span class="ro-value"><output id="ro-w">85.6</output> × <output id="ro-h">54.0</output> <small>mm</small></span>
+          <span class="ro-note" id="ro-area">area 46.2 cm²</span>
+        </div>
+        <div class="ro ro-naive">
+          <span class="ro-label">One px/mm factor</span>
+          <span class="ro-value"><output id="ro-nw">85.6</output> × <output id="ro-nh">54.0</output> <small>mm</small></span>
+          <span class="ro-note" id="ro-nerr">error 0.0 %</span>
+        </div>
+      </div>
+      <div class="controls">
+        <label class="slider">
+          <span>Camera tilt <output id="tilt-out">35°</output></span>
+          <input id="tilt" type="range" min="0" max="55" step="1" value="35">
+        </label>
+        <label class="slider">
+          <span>Camera turn <output id="turn-out">-15°</output></span>
+          <input id="turn" type="range" min="-35" max="35" step="1" value="-15">
+        </label>
+        <button class="btn btn-small" id="snap" type="button">Snap corners to the card</button>
+      </div>
+    </div>
+    <figcaption id="scene-caption">The card is a real ID-1 size, 85.60 × 53.98 mm. Both readouts come from the marker alone: one maps every corner through the homography, the other divides pixel lengths by a single pixels-per-millimetre factor.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="sheet" id="how" aria-labelledby="how-title">
+  <div class="sheet-inner">
+    <h2 id="how-title">How a marker becomes a ruler</h2>
+    <p class="section-lede">A single camera can't tell a small object up close from a big one far away. The printed marker supplies the one thing missing: a known length lying on the same surface.</p>
+
+    <ol class="pipeline">
+      <li>
+        <svg class="step-fig" viewBox="0 0 120 90" aria-hidden="true"><rect x="28" y="12" width="64" height="64" fill="#15201c"/><rect x="39" y="23" width="11" height="11" fill="#fff"/><rect x="61" y="23" width="21" height="11" fill="#fff"/><rect x="50" y="34" width="11" height="11" fill="#fff"/><rect x="61" y="45" width="21" height="11" fill="#fff"/><circle cx="28" cy="12" r="4" class="fig-tape"/><circle cx="92" cy="12" r="4" class="fig-tape"/><circle cx="92" cy="76" r="4" class="fig-tape"/><circle cx="28" cy="76" r="4" class="fig-tape"/></svg>
+        <h3>Find the marker</h3>
+        <p>OpenCV's ArUco detector locates marker <em>id 0</em> from the 4×4 dictionary and returns its corners in the marker's own order, so rotating the sheet never confuses it.</p>
+      </li>
+      <li>
+        <svg class="step-fig" viewBox="0 0 120 90" aria-hidden="true"><path d="M10 70 L110 50" class="fig-line"/><g class="fig-dots"><circle cx="20" cy="68.2" r="2.5"/><circle cx="35" cy="65" r="2.5"/><circle cx="50" cy="62.3" r="2.5"/><circle cx="65" cy="59" r="2.5"/><circle cx="80" cy="56.3" r="2.5"/><circle cx="95" cy="53" r="2.5"/></g><path d="M20 20 L20 40 M35 18 L35 38 M50 15 L50 35" class="fig-faint"/></svg>
+        <h3>Sharpen the corners</h3>
+        <p>Forty intensity profiles per edge, an area-integral edge estimate, and a line fit per side. Corners land within a few hundredths of a pixel on test images.</p>
+      </li>
+      <li>
+        <svg class="step-fig" viewBox="0 0 120 90" aria-hidden="true"><path d="M14 74 L44 30 L80 34 L104 78 Z" class="fig-quad"/><path d="M70 50 C 80 40, 90 30, 104 22" class="fig-faint"/><rect x="88" y="8" width="24" height="24" class="fig-square"/></svg>
+        <h3>Build the homography</h3>
+        <p>Four image corners matched to (0,0), (50,0), (50,50), (0,50) mm give a 3×3 matrix that maps any pixel on that surface to millimetres, perspective included.</p>
+      </li>
+      <li>
+        <svg class="step-fig" viewBox="0 0 120 90" aria-hidden="true"><rect x="18" y="26" width="84" height="44" class="fig-quad"/><path d="M18 16 L102 16" class="fig-dim" marker-start="url(#tick)" marker-end="url(#tick)"/><path d="M110 26 L110 70" class="fig-dim"/></svg>
+        <h3>Measure on the plane</h3>
+        <p>Click four corners, two points, or let contour detection find outlines. Lengths and areas are computed after mapping, never from raw pixel boxes.</p>
+      </li>
+    </ol>
+
+    <div class="modes">
+      <div class="mode">
+        <h3>Manual four-corner</h3>
+        <p>The dependable mode. Click the corners in any order; they're re-ordered, checked for convexity, and every side length and angle is reported.</p>
+      </div>
+      <div class="mode">
+        <h3>Two-point distance</h3>
+        <p>Any straight line on the surface: a slot, a hole spacing, a gap.</p>
+      </div>
+      <div class="mode">
+        <h3>Automatic</h3>
+        <p>Otsu, adaptive, Canny or saturation segmentation with live tuning sliders. Useful on a plain background, and labelled ambiguous because it is.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRY IT ============ -->
+<section class="sheet sheet-alt" id="try" aria-labelledby="try-title">
+  <div class="sheet-inner">
+    <h2 id="try-title">Measure a photo in your browser</h2>
+    <p class="section-lede">The same math as the Python app, running here. Your photo never leaves this page. The sample below is already measured; clear it and click your own points, or load a photo that shows the printed marker.</p>
+
+    <div class="tool">
+      <div class="tool-stage">
+        <canvas id="tool-canvas" aria-label="Photo with measurement points. Click to add points; drag a point to move it."></canvas>
+        <canvas id="loupe" width="160" height="160" aria-hidden="true"></canvas>
+      </div>
+      <div class="tool-side">
+        <p class="tool-step" id="tool-step" role="status">Measured. Drag any point to refine it.</p>
+        <fieldset class="seg" aria-label="What to measure">
+          <label><input type="radio" name="tmode" value="rect" checked> Rectangle (4 corners)</label>
+          <label><input type="radio" name="tmode" value="dist"> Distance (2 points)</label>
+        </fieldset>
+        <label class="field">
+          <span>Printed marker size (black square)</span>
+          <span class="input-unit"><input id="tool-size" type="number" min="5" max="500" step="0.1" value="50" inputmode="decimal"><span>mm</span></span>
+        </label>
+        <div class="tool-result" id="tool-result" aria-live="polite"></div>
+        <div class="tool-actions">
+          <label class="btn btn-small btn-file">Load a photo<input id="tool-file" type="file" accept="image/*"></label>
+          <button class="btn btn-small" id="tool-undo" type="button">Undo point</button>
+          <button class="btn btn-small" id="tool-clear" type="button">Clear points</button>
+          <button class="btn btn-small" id="tool-sample" type="button">Reset sample</button>
+        </div>
+        <p class="tool-help">Click the marker's four corners going around it, then the object's corners. Hold and drag for a magnified view.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACCURACY ============ -->
+<section class="sheet" id="accuracy" aria-labelledby="acc-title">
+  <div class="sheet-inner">
+    <h2 id="acc-title">How accurate is it?</h2>
+    <p class="section-lede">On synthetic images with exactly known geometry: well under one percent. On real objects: not yet measured. Both statements matter.</p>
+
+    <div class="acc-grid">
+      <figure class="chart viz-root" id="chart" aria-labelledby="chart-title">
+        <figcaption>
+          <h3 id="chart-title">Mean size error on held-out synthetic scenes</h3>
+          <p>40 scenes per difficulty, 140 to 148 dimensions each, rendered with seeds never used during development.</p>
+        </figcaption>
+        <ul class="legend" aria-label="Series">
+          <li><span class="sw" style="--c:var(--s1)"></span>Manual, exact corners</li>
+          <li><span class="sw" style="--c:var(--s2)"></span>Manual, ±1 px clicks</li>
+          <li><span class="sw" style="--c:var(--s3)"></span>Automatic</li>
+        </ul>
+        <div class="chart-body" id="chart-body"></div>
+        <div class="tip" id="tip" role="tooltip" hidden></div>
+        <details class="chart-table">
+          <summary>Show the numbers as a table</summary>
+          <table>
+            <thead><tr><th scope="col">Scenes</th><th scope="col">Mode</th><th scope="col">Mean %</th><th scope="col">Median %</th><th scope="col">95th pct %</th><th scope="col">Max %</th></tr></thead>
+            <tbody id="chart-tbody"></tbody>
+          </table>
+        </details>
+      </figure>
+
+      <div class="acc-notes">
+        <h3>What the scenes include</h3>
+        <dl>
+          <dt>Ideal</dt><dd>Head-on view, clean image.</dd>
+          <dt>Moderate</dt><dd>Up to 30° tilt, light noise and blur, uneven lighting.</dd>
+          <dt>Hard</dt><dd>Up to 45° tilt, heavy noise, blur, JPEG artefacts.</dd>
+        </dl>
+        <div class="callout">
+          <h3>Real-world accuracy is unmeasured</h3>
+          <p>No physical object has been measured yet. Expect larger errors in practice from print scaling, lens distortion, lighting, and objects that aren't exactly on the marker's surface. Check a few items against a ruler before relying on it.</p>
+          <a href="https://github.com/SparshSunilNaik/CV-algo/blob/main/docs/LIMITATIONS.md">Read the limitations and a validation protocol</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section class="sheet sheet-alt" id="install" aria-labelledby="install-title">
+  <div class="sheet-inner">
+    <h2 id="install-title">Run it on your laptop</h2>
+    <p class="section-lede">Python 3.9 or newer. No cloud, no model downloads, no account.</p>
+
+    <ol class="steps">
+      <li>
+        <h3>Get the code and dependencies</h3>
+        <div class="code"><pre><code>git clone https://github.com/SparshSunilNaik/CV-algo.git
+cd CV-algo
+python -m venv .venv
+.venv\Scripts\Activate.ps1        # macOS / Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt</code></pre><button class="copy" type="button">Copy</button></div>
+      </li>
+      <li>
+        <h3>Print the marker at 100 %</h3>
+        <p>Turn off "Fit to page", then measure the black square with a ruler. If it isn't 50&nbsp;mm, pass what you measured.</p>
+        <div class="dl-row">
+          <a class="btn btn-tape" href="assets/aruco_dict_4x4_50_id0_50mm.pdf" download>Download marker PDF</a>
+          <span class="dl-meta">A4, 50 mm marker with a 50 mm check ruler, 5 KB</span>
+        </div>
+      </li>
+      <li>
+        <h3>Start measuring</h3>
+        <div class="code"><pre><code>python main.py --camera 0 --marker-size-mm 50</code></pre><button class="copy" type="button">Copy</button></div>
+        <p>No webcam? Measure an image instead:</p>
+        <div class="code"><pre><code>python main.py --image examples/sample/scene_tilted.png --no-gui --mode auto</code></pre><button class="copy" type="button">Copy</button></div>
+      </li>
+    </ol>
+
+    <div class="keys">
+      <h3>Keys in the measurement window</h3>
+      <dl class="keylist">
+        <div><dt><kbd>A</kbd></dt><dd>Automatic detection</dd></div>
+        <div><dt><kbd>M</kbd></dt><dd>Manual four corners</dd></div>
+        <div><dt><kbd>D</kbd></dt><dd>Two-point distance</dd></div>
+        <div><dt><kbd>Space</kbd></dt><dd>Freeze the frame</dd></div>
+        <div><dt><kbd>U</kbd></dt><dd>Undo last point</dd></div>
+        <div><dt><kbd>C</kbd></dt><dd>Clear selection</dd></div>
+        <div><dt><kbd>T</kbd></dt><dd>Tuning sliders</dd></div>
+        <div><dt><kbd>S</kbd></dt><dd>Save PNG and JSON</dd></div>
+        <div><dt><kbd>Q</kbd></dt><dd>Quit</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p>CV-algo is MIT licensed. Planar measurement only: the marker and the object must lie on the same flat surface. Not a certified measuring instrument.</p>
+  <p><a href="https://github.com/SparshSunilNaik/CV-algo">Source on GitHub</a> <a href="https://github.com/SparshSunilNaik/CV-algo/blob/main/docs/ALGORITHM.md">Algorithm notes</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

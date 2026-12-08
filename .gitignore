@@ -25,3 +25,6 @@ calibration_captures/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local Claude Code settings
+.claude/

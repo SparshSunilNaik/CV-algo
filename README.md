@@ -1,5 +1,7 @@
 # CV-algo — real-world object measurement with a laptop webcam
 
+**Website and in-browser demo: https://sparshsunilnaik.github.io/CV-algo/**
+
 Measure the width, height, area and straight-line distances of **flat objects**
 using an ordinary webcam and a printed **ArUco reference marker** of known size.
 Classical computer vision only: OpenCV + NumPy, fully offline, no cloud, no
