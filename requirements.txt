@@ -1,0 +1,8 @@
+# Core runtime dependencies (all open source, no network access needed after install).
+# Install ONLY ONE OpenCV wheel. If you already have opencv-python installed,
+# uninstall it first:  python -m pip uninstall opencv-python opencv-contrib-python
+numpy>=1.24
+opencv-contrib-python>=4.8,<6
+
+# Test runner
+pytest>=7.0
