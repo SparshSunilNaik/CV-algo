@@ -114,17 +114,32 @@ def refine_corners_by_edges(gray: np.ndarray, corners: np.ndarray, samples: int 
                          cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         edge_pts = []
         k = len(offsets) // 4
+        w = min(2.5, 0.6 * reach)
         for row, bp in zip(prof, base):
             dark, bright = np.median(row[:k]), np.median(row[-k:])
             if bright - dark < 20:
                 continue
+            # 1) coarse edge: first dark->bright mid-level crossing
             mid = 0.5 * (dark + bright)
             above = np.nonzero(row >= mid)[0]
             if len(above) == 0 or above[0] == 0:
                 continue
             j = above[0]
-            f = (mid - row[j - 1]) / max(row[j] - row[j - 1], 1e-6)
-            edge_pts.append(bp + (offsets[j - 1] + f * 0.1) * n)
+            c = offsets[j - 1] + 0.1 * (mid - row[j - 1]) / max(row[j] - row[j - 1], 1e-6)
+            # 2) unbiased edge: integrate the normalised "darkness" over a window
+            #    around c. Any blur conserves this area, so the integral equals the
+            #    distance from the window start to the edge (no pixel-phase bias,
+            #    unlike the interpolated crossing above, which errs by up to ~0.08 px).
+            if c - w - 0.3 < offsets[0] or c + w + 0.3 > offsets[-1]:
+                continue
+            inner, outer = row[offsets <= c - w], row[offsets >= c + w]
+            dark, bright = np.median(inner[-k:]), np.median(outer[:k])
+            if bright - dark < 20:
+                continue
+            win = np.abs(offsets - c) <= w
+            dfrac = (bright - row[win]) / (bright - dark)
+            pos = offsets[win][0] + 0.1 * (dfrac.sum() - 0.5 * (dfrac[0] + dfrac[-1]))
+            edge_pts.append(bp + pos * n)
         if len(edge_pts) < samples // 3:
             return corners
         e = np.asarray(edge_pts)
