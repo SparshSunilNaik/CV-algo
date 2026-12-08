@@ -33,14 +33,15 @@ def _imwrite(path: Path, image: np.ndarray) -> None:
 
 
 def save_result(output_dir, record: dict, annotated: np.ndarray | None = None,
-                raw: np.ndarray | None = None, stem: str | None = None) -> dict[str, Path]:
+                raw: np.ndarray | None = None, stem: str | None = None,
+                overwrite: bool = False) -> dict[str, Path]:
     """Write ``<stem>.json`` (+ ``<stem>_annotated.png`` / ``<stem>_raw.png``). Returns the paths."""
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     stem = stem or time.strftime("measurement_%Y%m%d_%H%M%S")
     base = stem
     i = 1
-    while (out / f"{stem}.json").exists():
+    while not overwrite and (out / f"{stem}.json").exists():
         stem = f"{base}_{i}"
         i += 1
     paths: dict[str, Path] = {}

@@ -18,8 +18,8 @@ from .overlay import compose
 EPILOG = """examples:
   python main.py --camera 0 --marker-size-mm 50                 live webcam (automatic mode)
   python main.py --camera 0 --mode manual --width 1920 --height 1080
-  python main.py --image examples/sample/scene.png              interactive on a still image
-  python main.py --image examples/sample/scene.png --no-gui --mode auto
+  python main.py --image examples/sample/scene_tilted.png          interactive on a still image
+  python main.py --image examples/sample/scene_tilted.png --no-gui --mode auto
   python main.py --image scene.png --no-gui --mode manual --points "410,220;690,240;680,420;400,400"
   python main.py --video clip.mp4 --mode auto                   prerecorded footage
   python main.py --list-cameras

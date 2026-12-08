@@ -174,7 +174,8 @@ def draw_panel(height: int, result: FrameResult, *, source: str, fps: float | No
     fps_s = f"{fps:4.1f}" if fps else "--"
     line(f"FPS: {fps_s}   Calibration: {'yes' if calibrated else 'none'}", GREY, 0.45, 1, 26)
 
-    cv2.line(panel, (x, y - 12), (PANEL_WIDTH - x, y - 12), (80, 80, 80), 1)
+    cv2.line(panel, (x, y - 14), (PANEL_WIDTH - x, y - 14), (80, 80, 80), 1)
+    y += 6
     if result.mapping is not None:
         m = result.mapping
         line(f"Marker: OK  ({m.marker_size_mm:g} mm, {m.marker_side_px:.0f} px)", GREEN)

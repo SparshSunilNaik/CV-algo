@@ -1,0 +1,127 @@
+{
+  "software": {
+    "name": "cv-algo",
+    "version": "0.1.0",
+    "opencv": "5.1.0"
+  },
+  "source": "scene_tilted.png",
+  "timestamp": "2026-12-08T15:31:39",
+  "mode": "manual",
+  "status": "ok",
+  "message": "Manual 4-corner measurement",
+  "image_size_px": [
+    1280,
+    720
+  ],
+  "warnings": [],
+  "marker": {
+    "id": 0,
+    "corners_px": [
+      [
+        400.962,
+        240.595
+      ],
+      [
+        519.599,
+        233.317
+      ],
+      [
+        521.142,
+        334.965
+      ],
+      [
+        409.216,
+        344.69
+      ]
+    ],
+    "other_ids_visible": [],
+    "size_mm": 50.0,
+    "side_px": 109.32,
+    "mm_per_px_at_marker": 0.45889,
+    "homography_image_to_plane": [
+      [
+        0.3297545717,
+        -0.0261488654,
+        -125.9276903476
+      ],
+      [
+        0.0224073466,
+        0.3652579273,
+        -96.8637860733
+      ],
+      [
+        -0.0002230566,
+        -0.0004194791,
+        1.0
+      ]
+    ]
+  },
+  "measurements": [
+    {
+      "kind": "rectangle",
+      "width_mm": 85.65,
+      "height_mm": 54.0,
+      "width_cm": 8.565,
+      "height_cm": 5.4,
+      "area_mm2": 4624.9,
+      "area_cm2": 46.249,
+      "perimeter_mm": 279.3,
+      "sides_mm": [
+        85.66,
+        54.0,
+        85.64,
+        53.99
+      ],
+      "angles_deg": [
+        90.0,
+        90.0,
+        90.0,
+        90.0
+      ],
+      "approx_uncertainty_mm": 0.76,
+      "image_points_px": [
+        [
+          631.47,
+          203.11
+        ],
+        [
+          809.41,
+          205.4
+        ],
+        [
+          787.85,
+          309.67
+        ],
+        [
+          618.76,
+          312.94
+        ]
+      ],
+      "plane_points_mm": [
+        [
+          99.48,
+          -11.02
+        ],
+        [
+          184.93,
+          -5.05
+        ],
+        [
+          181.13,
+          48.82
+        ],
+        [
+          95.7,
+          42.84
+        ]
+      ],
+      "warnings": []
+    }
+  ],
+  "selected_index": 0,
+  "calibration_applied": false,
+  "disclaimer": "Planar measurement relative to an ArUco marker of the stated size. Valid only for points on the marker's plane. Not a certified metrology instrument; see docs/LIMITATIONS.md.",
+  "files": {
+    "annotated": "scene_tilted_manual_result_annotated.png"
+  }
+}

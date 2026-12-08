@@ -1,0 +1,220 @@
+{
+  "software": {
+    "name": "cv-algo",
+    "version": "0.1.0",
+    "opencv": "5.1.0"
+  },
+  "source": "scene_frontal.png",
+  "timestamp": "2026-12-08T15:31:38",
+  "mode": "auto",
+  "status": "ok",
+  "message": "Automatic: 3 candidates (may be ambiguous)",
+  "image_size_px": [
+    1280,
+    720
+  ],
+  "warnings": [],
+  "marker": {
+    "id": 0,
+    "corners_px": [
+      [
+        462.972,
+        189.973
+      ],
+      [
+        557.365,
+        208.294
+      ],
+      [
+        539.032,
+        302.69
+      ],
+      [
+        444.64,
+        284.355
+      ]
+    ],
+    "other_ids_visible": [],
+    "size_mm": 50.0,
+    "side_px": 96.15,
+    "mm_per_px_at_marker": 0.52,
+    "homography_image_to_plane": [
+      [
+        0.5109401555,
+        0.0992417544,
+        -255.4040836852
+      ],
+      [
+        -0.0991683602,
+        0.5109357572,
+        -51.1518434319
+      ],
+      [
+        1.5118e-06,
+        5.195e-07,
+        1.0
+      ]
+    ]
+  },
+  "measurements": [
+    {
+      "kind": "object",
+      "width_mm": 100.12,
+      "height_mm": 60.13,
+      "width_cm": 10.012,
+      "height_cm": 6.013,
+      "area_mm2": 5934.9,
+      "area_cm2": 59.349,
+      "perimeter_mm": 321.69,
+      "approx_uncertainty_mm": 0.68,
+      "rectangularity": 0.986,
+      "image_points_px": [
+        [
+          424.52,
+          520.12
+        ],
+        [
+          420.5,
+          404.54
+        ],
+        [
+          612.95,
+          397.86
+        ],
+        [
+          616.99,
+          513.48
+        ]
+      ],
+      "plane_points_mm": [
+        [
+          13.11,
+          172.34
+        ],
+        [
+          -0.41,
+          113.74
+        ],
+        [
+          97.15,
+          91.24
+        ],
+        [
+          110.67,
+          149.84
+        ]
+      ],
+      "warnings": [
+        "automatic segmentation: silhouette-based, verify the outline visually"
+      ]
+    },
+    {
+      "kind": "object",
+      "width_mm": 85.86,
+      "height_mm": 54.31,
+      "width_cm": 8.586,
+      "height_cm": 5.431,
+      "area_mm2": 4592.6,
+      "area_cm2": 45.926,
+      "perimeter_mm": 296.53,
+      "approx_uncertainty_mm": 0.64,
+      "rectangularity": 0.985,
+      "image_points_px": [
+        [
+          787.11,
+          349.03
+        ],
+        [
+          627.53,
+          306.21
+        ],
+        [
+          654.6,
+          205.31
+        ],
+        [
+          814.19,
+          248.1
+        ]
+      ],
+      "plane_points_mm": [
+        [
+          181.15,
+          49.06
+        ],
+        [
+          95.51,
+          43.03
+        ],
+        [
+          99.32,
+          -11.15
+        ],
+        [
+          184.97,
+          -5.12
+        ]
+      ],
+      "warnings": [
+        "automatic segmentation: silhouette-based, verify the outline visually"
+      ]
+    },
+    {
+      "kind": "object",
+      "width_mm": 29.95,
+      "height_mm": 29.93,
+      "width_cm": 2.995,
+      "height_cm": 2.993,
+      "area_mm2": 868.6,
+      "area_cm2": 8.686,
+      "perimeter_mm": 122.64,
+      "approx_uncertainty_mm": 0.53,
+      "rectangularity": 0.969,
+      "image_points_px": [
+        [
+          826.42,
+          485.69
+        ],
+        [
+          778.04,
+          454.38
+        ],
+        [
+          809.36,
+          406.0
+        ],
+        [
+          857.75,
+          437.31
+        ]
+      ],
+      "plane_points_mm": [
+        [
+          214.73,
+          114.88
+        ],
+        [
+          186.96,
+          103.7
+        ],
+        [
+          198.14,
+          75.92
+        ],
+        [
+          225.91,
+          87.09
+        ]
+      ],
+      "warnings": [
+        "automatic segmentation: silhouette-based, verify the outline visually"
+      ]
+    }
+  ],
+  "selected_index": 0,
+  "calibration_applied": false,
+  "disclaimer": "Planar measurement relative to an ArUco marker of the stated size. Valid only for points on the marker's plane. Not a certified metrology instrument; see docs/LIMITATIONS.md.",
+  "files": {
+    "annotated": "scene_frontal_auto_result_annotated.png"
+  }
+}
